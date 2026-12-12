@@ -12,6 +12,18 @@ A learning project that separates a library domain into independently runnable S
 
 The services use Spring Boot and Spring Cloud components. The student service includes OpenFeign and Eureka client dependencies; the book service also registers with Eureka.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    CLIENT[API clients] --> STUDENT[Student Service :8082]
+    STUDENT -->|OpenFeign service call| BOOK[Book Service :8083]
+    STUDENT --> REGISTRY[Eureka Discovery Server :8761]
+    BOOK --> REGISTRY
+    STUDENT --> STUDENTDB[(student_db)]
+    BOOK --> BOOKDB[(book_db)]
+```
+
 ## Technology stack
 
 - Java 21
@@ -64,8 +76,28 @@ Microservices/
 
 ## Configuration
 
-Ports, database credentials, and Eureka URLs are service-specific. Check each service's configuration before running the system. Do not commit local credentials.
+Ports and Eureka URLs are service-specific. The book and student services read database credentials from environment variables; no database password is stored in the repository.
+
+| Service | Environment variables | Local default database |
+| --- | --- | --- |
+| Book service | `BOOK_DB_URL`, `BOOK_DB_USERNAME`, `BOOK_DB_PASSWORD` | `jdbc:postgresql://localhost:5432/book_db` |
+| Student service | `STUDENT_DB_URL`, `STUDENT_DB_USERNAME`, `STUDENT_DB_PASSWORD` | `jdbc:postgresql://localhost:5432/student_db` |
+
+Set the variables in your shell or IDE run configuration before starting each service. Example (PowerShell):
+
+```powershell
+$env:BOOK_DB_USERNAME = "postgres"
+$env:BOOK_DB_PASSWORD = "your-local-password"
+$env:STUDENT_DB_USERNAME = "postgres"
+$env:STUDENT_DB_PASSWORD = "your-local-password"
+```
+
+Do not commit `.env` files or real credentials. The default `postgres` username is for local development only.
 
 ## License
 
 No license file is currently documented in this repository.
+
+## Continuous integration
+
+GitHub Actions verifies the book service, student service, and discovery server independently on Java 21 for pull requests and pushes to `master`. Each module runs its Maven Wrapper `clean verify` build against an isolated PostgreSQL database where required.
