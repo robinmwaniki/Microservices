@@ -2,6 +2,22 @@
 
 A learning project that separates a library domain into independently runnable Spring Boot services. The repository contains a book service, a student service, and a Eureka discovery server.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    CLIENT[API client] --> EUREKA[Eureka Discovery Server]
+    CLIENT -->|Book API requests| BOOK[Book Service]
+    CLIENT -->|Student API requests| STUDENT[Student Service]
+    BOOK -->|Register / discover| EUREKA
+    STUDENT -->|Register / discover| EUREKA
+    STUDENT -->|OpenFeign service calls| BOOK
+    BOOK --> BOOKDB[(Book PostgreSQL database)]
+    STUDENT --> STUDENTDB[(Student PostgreSQL database)]
+```
+
+Each Spring Boot service runs as a separate application. Eureka provides service registration and discovery; OpenFeign is used for declarative service-to-service HTTP calls. Configure database ownership and service URLs per service before starting the stack.
+
 ## Services
 
 | Service | Responsibility |
