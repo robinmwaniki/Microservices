@@ -97,3 +97,7 @@ Do not commit `.env` files or real credentials. The default `postgres` username 
 ## License
 
 No license file is currently documented in this repository.
+
+## Continuous integration
+
+GitHub Actions verifies the book service, student service, and discovery server independently on Java 21 for pull requests and pushes to `master`. Each module runs its Maven Wrapper `clean verify` build against an isolated PostgreSQL database where required.
