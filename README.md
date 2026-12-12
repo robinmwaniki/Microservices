@@ -101,3 +101,10 @@ No license file is currently documented in this repository.
 ## Continuous integration
 
 GitHub Actions verifies the book service, student service, and discovery server independently on Java 21 for pull requests and pushes to `master`. Each module runs its Maven Wrapper `clean verify` build against an isolated PostgreSQL database where required.
+
+
+## Database migrations
+
+The book and student services use Flyway migrations under `src/main/resources/db/migration`. New databases apply the versioned SQL migration before Hibernate validates the mapped schema. For an existing database created before Flyway was introduced, `spring.flyway.baseline-on-migrate=true` records baseline version `1` without recreating or dropping existing tables; Hibernate then validates the existing schema. Before adopting this baseline on a production database, take a backup and confirm that the existing `books` or `students` table matches the entity mapping. Never edit an applied migration; add a new versioned migration for subsequent schema changes.
+
+Verbose SQL logging is disabled by default. Enable it locally with the `local` Spring profile, which is configured in each service's `application-local.properties`.
