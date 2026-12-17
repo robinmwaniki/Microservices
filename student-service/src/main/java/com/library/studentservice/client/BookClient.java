@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.List;
 
-@FeignClient(name = "BOOK-SERVICE")
+@FeignClient(name = "book-service")
 public interface BookClient {
 
     @GetMapping("/books")
